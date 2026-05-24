@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laberinto 26 - Web Edition</title>
+    <style>
+        :root {
+            --bg-color: #0f0f13;
+            --panel-bg: rgba(30, 30, 46, 0.6);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent: #89b4fa;
+            --text: #cdd6f4;
+            --door: #f9e2af;
+            --locked: #fab387;
+            --wall: #45475a;
+            --isaac: #f38ba8;
+            --glow: 0 0 15px rgba(137, 180, 250, 0.4);
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #1e1e2e 0%, #0f0f13 100%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            width: 1000px;
+            height: 600px;
+        }
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        .game-panel {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .side-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .room-container {
+            width: 500px;
+            height: 500px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+            border: 2px solid #313244;
+            position: relative;
+        }
+        .room {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            transition: all 0.3s ease;
+            position: absolute;
+        }
+        .room.pegajosa {
+            background: rgba(90, 80, 58, 0.4);
+            border-color: #f9e2af;
+        }
+        
+        .grid-cell {
+            border: 1px dashed rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .entity {
+            font-size: 2.5rem;
+            position: absolute;
+            transition: all 0.2s ease-in-out;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%; height: 100%;
+        }
+        .isaac { filter: drop-shadow(0 0 10px var(--isaac)); }
+        .bicho { animation: float 1s infinite ease-in-out alternate; }
+        
+        @keyframes float {
+            from { transform: translateY(-3px); }
+            to { transform: translateY(3px); }
+        }
+        
+        .puerta-container {
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .puerta {
+            width: 50px; height: 50px;
+            background: var(--wall);
+            border: 2px solid var(--door);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.2s;
+            z-index: 1;
+        }
+        .puerta:hover { transform: scale(1.1); box-shadow: var(--glow); }
+        .puerta.abierta { background: transparent; border-color: var(--accent); box-shadow: inset 0 0 10px var(--accent); }
+        .puerta.cerrada::after { content: '🚪'; font-size: 1.5rem; }
+        .puerta.abierta::after { content: ''; }
+        .puerta.cerradura { border-color: var(--locked); }
+        .puerta.cerradura.cerrada::after { content: '🔒'; font-size: 1.5rem; }
+        
+        .pared-bomba { font-size: 2rem; }
+        .espejo { font-size: 2.5rem; filter: drop-shadow(0 0 10px #cba6f7); }
+        
+        .stats h1 { margin: 0 0 15px 0; color: var(--accent); text-align: center; font-size: 1.8rem; text-shadow: var(--glow); }
+        .stat-box { font-size: 1.1rem; margin-bottom: 10px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+        
+        .memento-panel {
+            display: flex; gap: 10px; margin-bottom: 15px;
+        }
+        .btn-memento {
+            flex: 1;
+            padding: 10px;
+            border: none; border-radius: 8px;
+            cursor: pointer; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center;
+            transition: all 0.2s;
+        }
+        .btn-memento:hover { filter: brightness(1.2); }
+        .btn-guardar { background: #a6e3a1; color: #1e1e2e; }
+        .btn-rebobinar { background: #cba6f7; color: #1e1e2e; }
+        
+        .logs {
+            flex-grow: 1;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #bac2de;
+            overflow-y: auto;
+        }
+        
+        .damage-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(243, 139, 168, 0.4);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+        .damage-flash { opacity: 1; }
+        
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            border-radius: 8px;
+            z-index: 20;
+            display: none;
+        }
+        .overlay h2 { font-size: 3rem; margin: 0; }
+        .victoria { color: #a6e3a1; text-shadow: 0 0 20px #a6e3a1; }
+        .derrota { color: #f38ba8; text-shadow: 0 0 20px #f38ba8; }
+        .btn-restart { margin-top: 20px; padding: 10px 20px; background: var(--accent); color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        .tutorial-popup {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 0.9rem; z-index: 30; border: 1px solid var(--accent);
+            animation: fadeout 5s forwards; animation-delay: 5s;
+        }
+        @keyframes fadeout { to { opacity: 0; visibility: hidden; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel game-panel" id="gamePanel">
+            <div class="room-container">
+                <div class="room" id="room">
+                    <!-- 25 Celdas generadas por JS -->
+                </div>
+                <div class="damage-overlay" id="damageOverlay"></div>
+            </div>
+            
+            <div class="tutorial-popup">
+                Muévete con <b>W A S D</b>. Usa <b>Shift + Dir</b> para abrir puertas cerradas. Choca monstruos para atacar.
+            </div>
+
+            <div class="overlay" id="endOverlay">
+                <h2 id="endMessage"></h2>
+                <button class="btn-restart" onclick="reiniciar()">Jugar de Nuevo</button>
+            </div>
+        </div>
+        
+        <div class="panel side-panel">
+            <div class="stats">
+                <h1>LABERINTO 26</h1>
+                <div class="stat-box" id="stat-vidas">❤️ Vidas: 3</div>
+                <div class="stat-box" id="stat-llaves">🔑 Llaves: 0</div>
+                <div class="stat-box" id="stat-hab">📍 Habitación: 1</div>
+            </div>
+            
+            <div class="memento-panel">
+                <button class="btn-memento btn-guardar" onclick="sendCommand('guardar')">
+                    <span style="font-size: 1.5rem">💾</span> Estatua (Guardar)
+                </button>
+                <button class="btn-memento btn-rebobinar" onclick="sendCommand('rebobinar')">
+                    <span style="font-size: 1.5rem">⏪</span> Rebobinar
+                </button>
+            </div>
+            
+            <h3>Logs de Eventos</h3>
+            <div class="logs" id="logs"></div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = null;
+        let lastVidas = 3;
+
+        function initGrid() {
+            const room = document.getElementById('room');
+            for(let y=0; y<5; y++){
+                for(let x=0; x<5; x++){
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell';
+                    cell.id = `cell-${x}-${y}`;
+                    room.appendChild(cell);
+                }
+            }
+        }
+        initGrid();
+
+        async function fetchState() {
+            const res = await fetch('/api/estado');
+            const data = await res.json();
+            updateUI(data);
+        }
+
+        async function sendCommand(accion, direccion=null) {
+            const res = await fetch('/api/comando', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({accion, direccion})
+            });
+            const data = await res.json();
+            updateUI(data);
+        }
+        
+        async function reiniciar() {
+            const res = await fetch('/api/reiniciar', { method: 'POST' });
+            const data = await res.json();
+            updateUI(data);
+        }
+
+        function updateUI(data) {
+            gameState = data;
+            
+            // Efecto de daño
+            if (data.vidas < lastVidas) {
+                const overlay = document.getElementById('damageOverlay');
+                overlay.classList.add('damage-flash');
+                setTimeout(() => overlay.classList.remove('damage-flash'), 200);
+            }
+            lastVidas = data.vidas;
+            
+            // Stats
+            document.getElementById('stat-vidas').innerHTML = `❤️ Vidas: ${data.vidas}`;
+            document.getElementById('stat-llaves').innerHTML = `🔑 Llaves: ${data.llaves}`;
+            document.getElementById('stat-hab').innerHTML = `📍 Habitación: ${data.habitacion_id}`;
+            
+            // Logs
+            const logsDiv = document.getElementById('logs');
+            logsDiv.innerHTML = data.logs.map(l => `> ${l}`).join('<br>');
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+            
+            // Limpiar Grid
+            for(let y=0; y<5; y++){
+                for(let x=0; x<5; x++){
+                    document.getElementById(`cell-${x}-${y}`).innerHTML = '';
+                }
+            }
+            
+            const roomDiv = document.getElementById('room');
+            if (data.habitacion_pegajosa) roomDiv.classList.add('pegajosa');
+            else roomDiv.classList.remove('pegajosa');
+            
+            // Dibujar Puertas / Paredes
+            const coordMap = {
+                'norte': {x: 2, y: 0},
+                'sur': {x: 2, y: 4},
+                'este': {x: 4, y: 2},
+                'oeste': {x: 0, y: 2}
+            };
+            
+            Object.keys(coordMap).forEach(d => {
+                const pos = coordMap[d];
+                const cell = document.getElementById(`cell-${pos.x}-${pos.y}`);
+                const eData = data.celdas[d];
+                
+                if (eData.tipo === 'pared_bomba') {
+                    cell.innerHTML = '<div class="pared-bomba">💣</div>';
+                } else if (eData.tipo === 'espejo') {
+                    cell.innerHTML = '<div class="espejo">🪞</div>';
+                } else if (eData.tipo.startsWith('puerta')) {
+                    const div = document.createElement('div');
+                    div.className = `puerta ${eData.abierta ? 'abierta' : 'cerrada'}`;
+                    if (eData.tipo === 'puerta_cerradura') div.classList.add('cerradura');
+                    
+                    div.onclick = (e) => {
+                        if (e.shiftKey || !eData.abierta) sendCommand('abrir', d);
+                    };
+                    const container = document.createElement('div');
+                    container.className = 'puerta-container';
+                    container.appendChild(div);
+                    cell.appendChild(container);
+                }
+            });
+            
+            // Objetos
+            data.objetos.forEach(obj => {
+                const cell = document.getElementById(`cell-${obj.x}-${obj.y}`);
+                if(cell) {
+                    const oDiv = document.createElement('div');
+                    oDiv.className = 'entity';
+                    oDiv.innerText = obj.tipo === 'Llave' ? '🔑' : '📦';
+                    cell.appendChild(oDiv);
+                }
+            });
+
+            // Bichos
+            data.bichos.forEach(b => {
+                const cell = document.getElementById(`cell-${b.x}-${b.y}`);
+                if(cell) {
+                    const bDiv = document.createElement('div');
+                    bDiv.className = 'entity bicho';
+                    bDiv.innerText = b.modo === 'Agresivo' ? '👾' : (b.modo === 'BichoCopion' ? '👻' : '🐛');
+                    cell.appendChild(bDiv);
+                }
+            });
+
+            // Player
+            const pCell = document.getElementById(`cell-${data.p_x}-${data.p_y}`);
+            if(pCell) {
+                const pDiv = document.createElement('div');
+                pDiv.className = 'entity isaac';
+                pDiv.innerText = data.turnos_atrapado > 0 ? '🕸️🧍🕸️' : '🧍';
+                pCell.appendChild(pDiv);
+            }
+            
+            // Fin de juego
+            const endOverlay = document.getElementById('endOverlay');
+            if (data.fase === 'victoria') {
+                endOverlay.style.display = 'flex';
+                document.getElementById('endMessage').innerText = '🏆 ¡HAS GANADO!';
+                document.getElementById('endMessage').className = 'victoria';
+            } else if (data.fase === 'derrota') {
+                endOverlay.style.display = 'flex';
+                document.getElementById('endMessage').innerText = '💀 HAS MUERTO';
+                document.getElementById('endMessage').className = 'derrota';
+            } else {
+                endOverlay.style.display = 'none';
+            }
+        }
+
+        // Teclado
+        window.addEventListener('keydown', (e) => {
+            if (gameState && (gameState.fase === 'victoria' || gameState.fase === 'derrota')) return;
+            
+            const key = e.key.toLowerCase();
+            let dir = null;
+            if (key === 'w' || e.key === 'ArrowUp') dir = 'norte';
+            if (key === 's' || e.key === 'ArrowDown') dir = 'sur';
+            if (key === 'a' || e.key === 'ArrowLeft') dir = 'oeste';
+            if (key === 'd' || e.key === 'ArrowRight') dir = 'este';
+            
+            if (dir) {
+                if (e.shiftKey) sendCommand('abrir', dir);
+                else sendCommand('mover', dir);
+            }
+        });
+
+        fetchState();
+    </script>
+</body>
+</html>

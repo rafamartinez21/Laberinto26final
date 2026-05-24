@@ -1,0 +1,136 @@
+{
+    "habitaciones": [
+        {
+            "id": 1,
+            "es_inicial": true,
+            "pegajosa": false,
+            "orientaciones": {
+                "Sur": { "tipo": "Pared" },
+                "Norte": { "tipo": "Puerta", "hacia": 2 },
+                "Este": { "tipo": "Puerta", "hacia": 3 },
+                "Oeste": { "tipo": "Pared" }
+            }
+        },
+        {
+            "id": 2,
+            "pegajosa": true,
+            "orientaciones": {
+                "Sur": { "tipo": "Puerta", "hacia": 1 },
+                "Norte": { "tipo": "Pared" },
+                "Este": { "tipo": "Puerta", "hacia": 4 },
+                "Oeste": { "tipo": "Pared" }
+            }
+        },
+        {
+            "id": 3,
+            "objetos": ["Llave"],
+            "orientaciones": {
+                "Sur": { "tipo": "Pared" },
+                "Norte": { "tipo": "Puerta", "hacia": 4 },
+                "Oeste": { "tipo": "Puerta", "hacia": 1 },
+                "Este": { "tipo": "Puerta", "hacia": 5 }
+            }
+        },
+        {
+            "id": 4,
+            "orientaciones": {
+                "Sur": { "tipo": "Puerta", "hacia": 3 },
+                "Norte": { "tipo": "Puerta", "hacia": 6 },
+                "Oeste": { "tipo": "Puerta", "hacia": 2 },
+                "Este": { "tipo": "Pared" }
+            }
+        },
+        {
+            "id": 5,
+            "orientaciones": {
+                "Sur": { "tipo": "Pared" },
+                "Norte": { "tipo": "PuertaConCerradura", "hacia": 7 },
+                "Oeste": { "tipo": "Puerta", "hacia": 3 },
+                "Este": { "tipo": "EspejoMagico" }
+            }
+        },
+        {
+            "id": 6,
+            "orientaciones": {
+                "Sur": { "tipo": "Puerta", "hacia": 4 },
+                "Norte": { "tipo": "Pared" },
+                "Oeste": { "tipo": "Pared" },
+                "Este": { "tipo": "PuertaUnidireccional", "hacia": 7 }
+            }
+        },
+        {
+            "id": 7,
+            "objetos": ["Llave"],
+            "orientaciones": {
+                "Sur": { "tipo": "PuertaConCerradura", "hacia": 5 },
+                "Norte": { "tipo": "Puerta", "hacia": 8 },
+                "Oeste": { "tipo": "PuertaUnidireccional", "hacia": 6 },
+                "Este": { "tipo": "ParedBomba" }
+            }
+        },
+        {
+            "id": 8,
+            "orientaciones": {
+                "Sur": { "tipo": "Puerta", "hacia": 7 },
+                "Norte": { "tipo": "Pared" },
+                "Oeste": { "tipo": "Pared" },
+                "Este": { "tipo": "Puerta", "hacia": 9 }
+            }
+        },
+        {
+            "id": 9,
+            "orientaciones": {
+                "Sur": { "tipo": "Puerta", "hacia": 10 },
+                "Norte": { "tipo": "Pared" },
+                "Oeste": { "tipo": "Puerta", "hacia": 8 },
+                "Este": { "tipo": "Pared" }
+            }
+        },
+        {
+            "id": 10,
+            "es_final": true,
+            "orientaciones": {
+                "Sur": { "tipo": "Pared" },
+                "Norte": { "tipo": "Puerta", "hacia": 9 },
+                "Oeste": { "tipo": "Pared" },
+                "Este": { "tipo": "Pared" }
+            }
+        }
+    ],
+    "personaje": {
+        "nombre": "Isaac",
+        "vidas": 3,
+        "poder": 2,
+        "posicion_id": 1
+    },
+    "bichos": [
+        {
+            "id": 1,
+            "modo": "Agresivo",
+            "vidas": 1,
+            "poder": 1,
+            "posicion_id": 2
+        },
+        {
+            "id": 2,
+            "modo": "BichoCopion",
+            "vidas": 1,
+            "poder": 1,
+            "posicion_id": 4
+        },
+        {
+            "id": 3,
+            "modo": "Perezoso",
+            "vidas": 1,
+            "poder": 1,
+            "posicion_id": 6
+        },
+        {
+            "id": 4,
+            "modo": "Agresivo",
+            "vidas": 3,
+            "poder": 1,
+            "posicion_id": 7
+        }
+    ]
+}

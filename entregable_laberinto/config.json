@@ -1,0 +1,57 @@
+{
+    "habitaciones": [
+        {
+            "id": 1,
+            "es_inicial": true,
+            "pegajosa": false,
+            "orientaciones": {
+                "Sur": { "tipo": "Pared" },
+                "Norte": { "tipo": "Puerta", "hacia": 2 },
+                "Este": { "tipo": "Pared" },
+                "Oeste": { "tipo": "EspejoMagico" }
+            }
+        },
+        {
+            "id": 2,
+            "pegajosa": true,
+            "orientaciones": {
+                "Sur": { "tipo": "Puerta", "hacia": 1 },
+                "Norte": { "tipo": "Pared" },
+                "Este": { "tipo": "PuertaUnidireccional", "hacia": 3 },
+                "Oeste": { "tipo": "Pared" }
+            }
+        },
+        {
+            "id": 3,
+            "es_final": true,
+            "orientaciones": {
+                "Sur": { "tipo": "Pared" },
+                "Norte": { "tipo": "Pared" },
+                "Oeste": { "tipo": "PuertaUnidireccional", "hacia": 2 },
+                "Este": { "tipo": "Pared" }
+            }
+        }
+    ],
+    "personaje": {
+        "nombre": "Heroe",
+        "vidas": 3,
+        "poder": 2,
+        "posicion_id": 1
+    },
+    "bichos": [
+        {
+            "id": 1,
+            "modo": "Agresivo",
+            "vidas": 2,
+            "poder": 1,
+            "posicion_id": 2
+        },
+        {
+            "id": 2,
+            "modo": "BichoCopion",
+            "vidas": 1,
+            "poder": 1,
+            "posicion_id": 3
+        }
+    ]
+}
